@@ -1,4 +1,10 @@
-import { FREQUENCY_GRID, type FrequencyEntry, type FrequencyHz, type FrequencyStatus } from '../types';
+import {
+  FREQUENCY_GRID,
+  type EarSide,
+  type FrequencyEntry,
+  type FrequencyHz,
+  type FrequencyStatus,
+} from '../types';
 import { computeUsableZone, formatHz } from '../training/staircase';
 
 interface AudiogramChartProps {
@@ -7,6 +13,7 @@ interface AudiogramChartProps {
   includeWeak?: boolean;
   onSelectFreq?: (freq: FrequencyHz) => void;
   compact?: boolean;
+  ear?: EarSide;
 }
 
 const SHORT_LABELS: Record<FrequencyHz, string> = {
@@ -55,6 +62,7 @@ export function AudiogramChart({
   includeWeak = false,
   onSelectFreq,
   compact = false,
+  ear = 'left',
 }: AudiogramChartProps) {
   const statusMap = new Map(profile.map((e) => [e.freq, e.status]));
   const zone = computeUsableZone(profile, includeWeak);
@@ -72,7 +80,7 @@ export function AudiogramChart({
       <div className="flex items-center justify-between gap-2 mb-3">
         <div>
           <p className="text-[12px] font-medium uppercase tracking-wider text-white/50">
-            Audiogramme · Oreille gauche
+            Audiogramme · {ear === 'right' ? 'Oreille droite' : 'Oreille gauche'}
           </p>
           <p className="text-[14px] text-white/90 mt-0.5 tabular-nums">
             Zone utile :{' '}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'audioleft-v1';
+const CACHE_NAME = 'audioleft-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -40,13 +40,15 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML navigation so updates apply quickly, fallback to cache offline
+  // Network-first for HTML navigation (/, /v1, /v2) so updates apply immediately, fallback to cached shell
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy));
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy));
+          }
           return response;
         })
         .catch(() => caches.match('/index.html'))
